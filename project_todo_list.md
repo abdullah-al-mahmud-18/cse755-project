@@ -1,0 +1,326 @@
+# CSE 755 VAE Project: Step-by-Step Todo List
+
+**Deadline:** January 4, 2027 (−10% per day late, up to 3 days)
+**Time left from Dec 11, 2026:** ~24 days, so the plan below is compressed into about 3.5 weeks.
+
+**Area tags** (from the guidelines; assign each to 1+ members):
+`[A1]` Derivation · `[A2]` Data & training · `[A3]` Model · `[A4]` Loss & eval · `[A5]` Exp A & B · `[A6]` Exp C, D, E · `[A7]` Repo & reproducibility · `[A8]` Report & demo · `[ALL]` every member
+
+> **Rules that apply to every member:** at least 1 meaningful commit under your own account, at least 1 merged PR, at least 1 PR review, your own contribution paragraph, and at least 2 minutes speaking in the video. Everyone must be able to explain *every* file.
+
+---
+
+## Phase 0: Open questions to resolve first (Dec 11–12)
+
+- [ ] Ask the instructor for their **GitHub username** (needed for read access)
+- [ ] Ask what the **"freshness token"** is. The final checklist says it must be visible in the video, but the guidelines never define it
+- [ ] Get the **four ethics questions** from the project handbook (needed for report Section 6)
+- [ ] Confirm exact submission dates/format on the course page
+
+---
+
+## Phase 1: Team setup (Dec 11–12)
+
+- [ ] `[ALL]` Pick a group name
+- [ ] `[ALL]` Collect every member's: real name, student ID, GitHub username
+- [ ] `[ALL]` Assign the 8 areas to members (9–10 people → some areas get 2 people; Derivation, Report & demo and Exp C/D/E are good candidates for pairs)
+- [ ] `[ALL]` Create a group chat/channel and agree on a weekly sync time
+- [ ] `[ALL]` Agree: CPU at 28×28, CPU at 14×14, or free cloud GPU (Colab/Kaggle). Write the decision down
+- [ ] `[ALL]` Agree on Bernoulli (BCE) vs fixed-variance Gaussian likelihood (needs justification in report)
+- [ ] `[ALL]` Agree on MLP vs small conv net architecture
+
+### 1.1 Compute Appendix A settings
+- [ ] Find the **smallest student ID** in the group
+- [ ] `s` = last four digits of that ID, read as a number
+- [ ] **Small latent size:** `s` even → 2, `s` odd → 3
+- [ ] **Large latent size:** `s mod 6` → 0:8, 1:12, 2:16, 3:20, 4:24, 5:32
+- [ ] **β values:** `s mod 4` → 0: {0.5, 1, 4} · 1: {0.25, 1, 2} · 2: {1, 2, 8} · 3: {0.2, 1, 6}
+- [ ] If β = 1 is not in your set, add it for Exp A (note: every rule above already includes 1)
+- [ ] **Exp F seeds:** `s` and `s + 1`
+- [ ] Have 2 members independently recompute the settings and compare
+- [ ] Write the settings **with the working shown** (to go in README)
+
+---
+
+## Phase 2: Repository setup (Dec 12–13) `[A7]`
+
+- [ ] Create **one private** GitHub repo
+- [ ] Add every member as a collaborator
+- [ ] Add the instructor with **read** access
+- [ ] Protect `main`: require PR + at least 1 review, block force-push
+- [ ] Create folders: `configs/`, `src/`, `experiments/`, `tests/`, `results/`, `report/`
+- [ ] Add empty files: `src/data.py`, `src/model.py`, `src/loss.py`, `src/train.py`, `src/eval.py`
+- [ ] Add `.gitignore` (dataset folder, checkpoints, `__pycache__`, `.venv`, large files)
+- [ ] Add `requirements.txt` with **pinned** versions (torch, torchvision, numpy, matplotlib, tqdm only)
+- [ ] Add a README skeleton with these headings: Video link (top), Overview, Setup, One-command run, Group card, Appendix A settings, Expected outputs & timings, AI usage statement
+- [ ] Fill the **group card table**: GitHub username → real name → student ID → area owned
+- [ ] Add the Appendix A settings + working to README
+- [ ] Add a short CONTRIBUTING note: branch per feature, meaningful commit messages, `Co-authored-by:` for pair work, never force-push `main`
+- [ ] `[ALL]` Every member clones the repo and confirms push access to a branch
+- [ ] Each member makes a first small PR (e.g. adds their own row to the group card) and someone else reviews it, so that everyone has a PR + review early
+
+---
+
+## Phase 3: ELBO derivation (Dec 12–16) `[A1]`
+
+Write this **yourselves**; copying a textbook derivation line by line earns zero, even with a citation.
+
+- [ ] Start from log p(x) and introduce the approximate posterior q(z|x)
+- [ ] Derive the ELBO (Jensen's inequality or the KL-gap identity)
+- [ ] Split the ELBO into the **reconstruction term** and the **KL term**
+- [ ] Write the β-weighted training loss (negative ELBO with β on KL)
+- [ ] Derive the **closed-form KL** between a diagonal Gaussian and N(0, I)
+- [ ] Write the per-dimension KL expression (needed for logging and Exp D)
+- [ ] Write the reconstruction term for your chosen likelihood (BCE or Gaussian MSE form)
+- [ ] Explain the **reparameterization trick** and why it's needed (gradients through sampling)
+- [ ] Explain why the encoder predicts **log-variance** instead of variance
+- [ ] Note the reduction convention: **sum over pixels/latent dims, then mean over batch** for both terms
+- [ ] Save the derivation draft to `docs/derivation` (or `report/`)
+- [ ] Have another member review the derivation for sign errors
+- [ ] Later: verify the coded loss matches each line (see Phase 6 cross-check)
+
+---
+
+## Phase 4: Data pipeline (Dec 13–15) `[A2]` → `src/data.py`
+
+- [ ] Load Fashion-MNIST via torchvision (downloaded in code, **not committed**)
+- [ ] Scale pixels to [0, 1]
+- [ ] (CPU-only option) Add a 14×14 downsampling flag; record which size is used
+- [ ] Split 60k train → **55,000 train / 5,000 validation** using the group seed
+- [ ] Verify the split is identical across two runs with the same seed
+- [ ] Build train/val/test DataLoaders (batch size from config, shuffle only train)
+- [ ] Make sure the test set is only touched for final report numbers
+- [ ] Sanity check: print shapes, min/max pixel values, class counts
+- [ ] Open PR → review → merge
+
+---
+
+## Phase 5: Model (Dec 13–16) `[A3]` → `src/model.py`
+
+- [ ] Encoder: image → `mu` and `logvar` (each of size latent_dim)
+- [ ] Reparameterization: z = μ + σ ⊙ ε, ε ~ N(0, I), with σ computed from `logvar`
+- [ ] Decoder: z → pixel parameters (logits for Bernoulli, or means for Gaussian)
+- [ ] Make latent size and image size configurable
+- [ ] Add a `sample(n)` path: draw z ~ N(0, I) → decode
+- [ ] Check: no pretrained weights, no library VAE class, no unchanged tutorial code
+- [ ] Sanity check: forward pass on one batch, print output shapes
+- [ ] Open PR → review → merge
+
+---
+
+## Phase 6: Loss (Dec 14–16) `[A4]` → `src/loss.py`
+
+- [ ] Reconstruction term: **sum over pixels**, then **mean over batch**
+- [ ] KL term (closed form): **sum over latent dims**, then **mean over batch**
+- [ ] Per-dimension KL: mean over batch, **not** summed over dims (vector of length latent_dim)
+- [ ] Total loss = recon + β · KL
+- [ ] Return recon, KL, total, and per-dim KL separately (all in **nats per image**)
+- [ ] Watch the pitfalls: sign of ELBO (the loss should **decrease**), consistent sum/mean, BCE needs [0,1] inputs
+- [ ] `[A1]` + `[A4]` cross-check: map each derivation line to a code line (this feeds the Implementation Map in the report)
+- [ ] Open PR → review → merge
+
+---
+
+## Phase 7: Required tests (Dec 15–17) `[A4]` + `[A3]` → `tests/`
+
+- [ ] Test 1: KL == 0 exactly when μ = 0 and log σ² = 0
+- [ ] Test 2: correct output shapes for encoder (mu, logvar), decoder, and loss outputs
+- [ ] Test 3: same seed → two runs give the **same first-epoch loss**
+- [ ] Make tests runnable with one command (e.g. `python -m pytest tests/` or plain `unittest`). If you use pytest, check it's allowed or stick to `unittest` (stdlib)
+- [ ] Confirm all three pass locally
+- [ ] Open PR → review → merge
+
+---
+
+## Phase 8: Training loop & logging (Dec 15–18) `[A2]` → `src/train.py`
+
+- [ ] Adam optimizer (start lr = 1e-3, batch size = 128)
+- [ ] Set seeds for **Python, NumPy, PyTorch** (plus CUDA if used, and deterministic flags)
+- [ ] Log the **device** and **total training time**
+- [ ] Each epoch, for **train and val**, log: total loss, recon term, KL term, per-dim KL
+- [ ] Save logs to `results/` as CSV/JSON (small files)
+- [ ] Save checkpoints **outside** git (gitignored folder)
+- [ ] Read all hyperparameters from a config file
+- [ ] Add a `--quick` mode (fewer epochs and/or data subset) that finishes in **< 10 min**
+- [ ] Time a quick run on the slowest member's laptop
+- [ ] Do a first full baseline run (β = 1, large latent) and check that the loss goes down and samples look like clothing
+- [ ] Open PR → review → merge
+
+---
+
+## Phase 9: Evaluation utilities (Dec 16–19) `[A4]` → `src/eval.py`
+
+- [ ] Compute val (and final test) recon, KL, negative ELBO in nats/image
+- [ ] Reconstruction grid (originals vs reconstructions)
+- [ ] Prior sample grid (decode z ~ N(0, I))
+- [ ] Per-dimension KL bar plot
+- [ ] Latent scatter of posterior means colored by class (2D, or 3 pairwise plots if 3D)
+- [ ] Latent traversal grid (one dim from −3 to 3, others fixed)
+- [ ] Interpolation between two images of different classes
+- [ ] Results table writer (CSV/Markdown)
+- [ ] Every plot saved to `results/` with a clear filename
+- [ ] Open PR → review → merge
+
+---
+
+## Phase 10: Configs & one-command run (Dec 17–20) `[A7]`
+
+- [ ] One config file per experiment run in `configs/` (A: one per β, B: one per latent size, C, D, E, F: one per seed)
+- [ ] Keep **epochs, lr, batch size identical** across runs that get compared
+- [ ] `run_all.py` (or similar): runs every experiment → regenerates **every** figure and table
+- [ ] `run_all.py --quick`: same pipeline, finishes in < 10 min
+- [ ] Test from a **fresh clone in an empty folder** on another member's machine
+- [ ] README: exact commands, expected outputs (file list), training times per run
+- [ ] Open PR → review → merge
+
+---
+
+## Phase 11: Experiments (Dec 19–27)
+
+**Before starting:** keep a shared **run log** (spreadsheet or markdown) of *every* run, including failed ones: config, hyperparameters, outcome, hardware, time. This becomes the report's Run Table and Timings appendices.
+
+### Exp A: β sweep `[A5]`
+- [ ] Train with each of your 3 β values (same epochs/lr/batch)
+- [ ] Table: val recon, val KL, val negative ELBO per β
+- [ ] Reconstruction grid per β
+- [ ] Prior sample grid per β
+- [ ] Write a short interpretation of the recon-vs-KL trade-off, **citing numbers/figures**
+
+### Exp B: Latent size `[A5]`
+- [ ] Train with small and large latent size (same β, same settings)
+- [ ] Same table as A
+- [ ] For the small latent model: scatter of posterior means colored by class (3 pairwise plots if size = 3)
+- [ ] Side-by-side comparison of reconstructions and samples
+- [ ] Short interpretation
+
+### Exp C: Traversals & interpolation `[A6]` (use the large latent model)
+- [ ] Pick **at least 3** latent dims (tip: pick ones with high per-dim KL)
+- [ ] Traverse each from −3 to 3 with the others fixed
+- [ ] Interpolate between latent codes of two images from **different classes**
+- [ ] Describe what each traversed dim seems to control
+
+### Exp D: Posterior collapse `[A6]`
+- [ ] Produce collapse on purpose (e.g. very large β, or an over-strong decoder)
+- [ ] Plot per-dim KL: normal run vs collapsed run
+- [ ] Explain how collapse shows in the plot (dims with KL ≈ 0 are unused)
+- [ ] Explain **why** it happens
+
+### Exp E: KL-off sanity check `[A6]`
+- [ ] Train with β = 0
+- [ ] Reconstruction grid + prior sample grid
+- [ ] Explain why it acts like a plain autoencoder and not a generative model (posterior not pulled to the prior, so prior samples land in empty latent regions)
+
+### Exp F: Seeds `[A5]` or `[A2]`
+- [ ] Rerun baseline with seed `s`
+- [ ] Rerun baseline with seed `s + 1`
+- [ ] Side-by-side numbers + comment on the size of the difference
+- [ ] (Recommended) Where you claim a comparison in A or B, check it holds across both seeds; grading mentions "more than one seed where a comparison is claimed"
+
+### Wrap-up
+- [ ] Run final numbers on the **test set** once
+- [ ] Confirm `run_all.py` regenerates **every** figure and table used in the report
+- [ ] Commit figures/tables to `results/` (small files only)
+
+### Optional (only if time remains)
+- [ ] Conditional VAE (class label as input)
+- [ ] Importance-sampling log-likelihood estimate vs ELBO
+
+---
+
+## Phase 12: Report (Dec 22 – Jan 1) `[A8]` leads, `[ALL]` contribute
+
+- [ ] Download the **NeurIPS LaTeX template** (or use Overleaf) → `report/`
+- [ ] **1. Introduction** (~0.5 p): problem, dataset, what you built `[A8]`
+- [ ] **2. Derivation** (~1 p): from Phase 3, in your own words `[A1]`
+- [ ] **3. Implementation map** (~1 p): table of derivation step → file → line number `[A1]` + `[A4]`
+- [ ] **4. Experiments** (~3 p): A–F with all figures/tables `[A5]` + `[A6]`
+  - [ ] State epochs, lr, batch size for every run
+  - [ ] Every claim points to a number or figure
+  - [ ] Every figure caption says what the reader should **notice**
+- [ ] **5. Discussion & failures** (~1 p): what worked, what failed and why, why VAE samples look blurrier than GAN samples `[A8]`
+- [ ] **6. Ethics checklist** (~0.5 p): answer the 4 handbook questions (cite Gebru et al. "Datasheets for Datasets") `[A8]`
+- [ ] Justify the likelihood choice (BCE vs Gaussian) somewhere in Sections 3–4
+- [ ] State image size used (28×28 or 14×14)
+- [ ] **Appendix: Contribution statement**, one paragraph per member + GitHub username (each member writes their own) `[ALL]`
+- [ ] **Appendix: AI usage statement**, table with Tool / Purpose / Files affected / What was checked or changed (include use of AI for planning this todo list) `[ALL]`
+- [ ] **Appendix: Run table**, every run including failures
+- [ ] **Appendix: Timings**, hardware + training time per reported run
+- [ ] References: cite every paper, tutorial and code source consulted
+- [ ] Check page count: **6–8 pages** excluding references and appendices
+- [ ] Check every number in the report can be reproduced by running the code
+- [ ] Proofread (one pass by a non-author member)
+- [ ] Commit source + final PDF to `report/`
+- [ ] Copy the AI usage statement into README too
+
+---
+
+## Phase 13: Demo video (Dec 28 – Jan 2) `[A8]` leads
+
+### Planning
+- [ ] Assign each member a segment, **at least 2 min each**; total **15–25 min**
+- [ ] Each member writes **short notes only** (no full script read aloud, no synthetic voice)
+- [ ] Choose a screen-recording tool (OBS, etc.), check text is readable on screen
+- [ ] Include the **freshness token** on screen (once clarified in Phase 0)
+- [ ] Rehearse once end to end, and time it
+
+### Recording, in this exact running order
+- [ ] **1. Intro (~1 min):** group name, members, area each owns
+- [ ] **2. Repo tour:** README, folder structure, `git log --graph --oneline`, contributors page, pull requests
+- [ ] **3. Fresh start:** clone into an empty folder, install requirements, show Appendix A settings
+- [ ] **4. Run:** start `--quick` live, show training log, then show full results generated earlier
+- [ ] **5. Code walkthrough:** each owner explains data, model + reparameterization, loss, training loop, evaluation; point to the line for each derivation term
+- [ ] **6. Experiments A–F:** owners explain what they ran and what figures show
+- [ ] **7. Live change:** one member edits β in a config, reruns short training, explains the difference
+- [ ] **8. Failures & lessons:** what went wrong, what you changed, what you'd do next
+- [ ] Every member says **name + student ID** at the start of their part
+- [ ] If you cut training wait time, say so on screen and show real timestamps
+
+### After recording
+- [ ] Export as **MP4**
+- [ ] Check length is 15–25 min and every member speaks 2+ min
+- [ ] Upload to Google Drive or as **unlisted** YouTube
+- [ ] Give the instructor access and test the link from a logged-out/other account
+- [ ] Put the video link at the **top of README**
+
+---
+
+## Phase 14: Final checks & submission (Jan 3–4)
+
+- [ ] Repo is **private**, instructor has access
+- [ ] Fresh clone + one command works; `--quick` < 10 min
+- [ ] **Every member** has: 1+ meaningful commit, 1+ merged PR, 1+ PR review (check the contributors page and PR list)
+- [ ] All 3 tests pass
+- [ ] Experiments A–F done; every figure comes from the one-command run
+- [ ] Report PDF is 6–8 pages, includes derivation + implementation map
+- [ ] Contribution + AI usage statements in **both** report and README
+- [ ] Video: English, 15–25 min, everyone speaks, freshness token visible
+- [ ] Video link at top of README and instructor can open it
+- [ ] No dataset, checkpoints or large files in the repo
+- [ ] No force-pushes or squashed history on `main`
+- [ ] Create the **final tag** (e.g. `git tag v1.0-final` → push tag)
+- [ ] Send submission message: repo link, video link, note that the report PDF is in `report/`
+- [ ] `[ALL]` Each member re-reads the whole codebase once, since the instructor may question anyone on any file
+
+---
+
+## Ongoing habits (all phases)
+
+- [ ] Commit small and often, with descriptive messages (no "update"/"final")
+- [ ] One feature branch per task → PR → review by another member → merge
+- [ ] Never upload large chunks of code in one commit near the deadline
+- [ ] Log every run (including failures) in the shared run log
+- [ ] Record any AI tool use as it happens (tool, purpose, file, what you checked)
+
+---
+
+## Suggested calendar at a glance
+
+| Dates | Focus |
+|---|---|
+| Dec 11–13 | Open questions, team setup, Appendix A settings, repo |
+| Dec 12–16 | Derivation, data, model, loss |
+| Dec 15–20 | Tests, training loop, eval, configs, `run_all.py` |
+| Dec 19–27 | Experiments A–F |
+| Dec 22 – Jan 1 | Report |
+| Dec 28 – Jan 2 | Video planning + recording |
+| Jan 3–4 | Final checklist, tag, submit |
