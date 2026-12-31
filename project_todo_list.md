@@ -12,50 +12,50 @@
 
 ## Phase 0: Open questions to resolve first (Dec 11–12)
 
-- [ ] Ask the instructor for their **GitHub username** (needed for read access)
-- [ ] Ask what the **"freshness token"** is. The final checklist says it must be visible in the video, but the guidelines never define it
-- [ ] Get the **four ethics questions** from the project handbook (needed for report Section 6)
-- [ ] Confirm exact submission dates/format on the course page
+- [x] Ask the instructor for their **GitHub username** (needed for read access) → not needed: we use our own repo (group decision)
+- [x] Ask what the **"freshness token"** is → ignore it (instructor's answer)
+- [ ] Get the **four ethics questions** from the project handbook (needed for report Section 6). **Deferred:** `ethics_questions.pdf` is the full Gebru et al. "Datasheets for Datasets" paper (~50 questions), not the four handbook questions
+- [x] Confirm exact submission dates/format → January 4, 2027; format as in `cse755_project_guidelines.pdf`
 
 ---
 
 ## Phase 1: Team setup (Dec 11–12)
 
-- [ ] `[ALL]` Pick a group name
-- [ ] `[ALL]` Collect every member's: real name, student ID, GitHub username
-- [ ] `[ALL]` Assign the 8 areas to members (9–10 people → some areas get 2 people; Derivation, Report & demo and Exp C/D/E are good candidates for pairs)
+- [x] `[ALL]` Pick a group name → **null_pointer**
+- [x] `[ALL]` Collect every member's: real name, student ID, GitHub username → 2 members, see README group card
+- [ ] `[ALL]` Assign the 8 areas to members (only 2 members, so each owns 4 areas). **Deferred**; README group card says TBD
 - [ ] `[ALL]` Create a group chat/channel and agree on a weekly sync time
-- [ ] `[ALL]` Agree: CPU at 28×28, CPU at 14×14, or free cloud GPU (Colab/Kaggle). Write the decision down
-- [ ] `[ALL]` Agree on Bernoulli (BCE) vs fixed-variance Gaussian likelihood (needs justification in report)
-- [ ] `[ALL]` Agree on MLP vs small conv net architecture
+- [x] `[ALL]` Agree: CPU at 28×28, CPU at 14×14, or free cloud GPU (Colab/Kaggle) → **local GPU (RTX 3060), 28×28**. (14×14 is only allowed for CPU-only groups)
+- [x] `[ALL]` Agree on Bernoulli (BCE) vs fixed-variance Gaussian likelihood → **Bernoulli (BCE)** (still needs justification in report)
+- [x] `[ALL]` Agree on MLP vs small conv net architecture → **small conv net**
 
 ### 1.1 Compute Appendix A settings
-- [ ] Find the **smallest student ID** in the group
-- [ ] `s` = last four digits of that ID, read as a number
-- [ ] **Small latent size:** `s` even → 2, `s` odd → 3
-- [ ] **Large latent size:** `s mod 6` → 0:8, 1:12, 2:16, 3:20, 4:24, 5:32
-- [ ] **β values:** `s mod 4` → 0: {0.5, 1, 4} · 1: {0.25, 1, 2} · 2: {1, 2, 8} · 3: {0.2, 1, 6}
-- [ ] If β = 1 is not in your set, add it for Exp A (note: every rule above already includes 1)
-- [ ] **Exp F seeds:** `s` and `s + 1`
-- [ ] Have 2 members independently recompute the settings and compare
-- [ ] Write the settings **with the working shown** (to go in README)
+- [x] Find the **smallest student ID** in the group → 17301022
+- [x] `s` = last four digits of that ID, read as a number → **s = 1022**
+- [x] **Small latent size:** `s` even → 2, `s` odd → 3 → **2**
+- [x] **Large latent size:** `s mod 6` → 0:8, 1:12, 2:16, 3:20, 4:24, 5:32 → 1022 mod 6 = 2 → **16**
+- [x] **β values:** `s mod 4` → 0: {0.5, 1, 4} · 1: {0.25, 1, 2} · 2: {1, 2, 8} · 3: {0.2, 1, 6} → 1022 mod 4 = 2 → **{1, 2, 8}**
+- [x] If β = 1 is not in your set, add it for Exp A (note: every rule above already includes 1)
+- [x] **Exp F seeds:** `s` and `s + 1` → **1022, 1023**
+- [ ] Have 2 members independently recompute the settings and compare (**Laila** to verify)
+- [x] Write the settings **with the working shown** (to go in README) → README "Appendix A settings"
 
 ---
 
 ## Phase 2: Repository setup (Dec 12–13) `[A7]`
 
-- [ ] Create **one private** GitHub repo
-- [ ] Add every member as a collaborator
-- [ ] Add the instructor with **read** access
-- [ ] Protect `main`: require PR + at least 1 review, block force-push
-- [ ] Create folders: `configs/`, `src/`, `experiments/`, `tests/`, `results/`, `report/`
-- [ ] Add empty files: `src/data.py`, `src/model.py`, `src/loss.py`, `src/train.py`, `src/eval.py`
-- [ ] Add `.gitignore` (dataset folder, checkpoints, `__pycache__`, `.venv`, large files)
-- [ ] Add `requirements.txt` with **pinned** versions (torch, torchvision, numpy, matplotlib, tqdm only)
-- [ ] Add a README skeleton with these headings: Video link (top), Overview, Setup, One-command run, Group card, Appendix A settings, Expected outputs & timings, AI usage statement
-- [ ] Fill the **group card table**: GitHub username → real name → student ID → area owned
-- [ ] Add the Appendix A settings + working to README
-- [ ] Add a short CONTRIBUTING note: branch per feature, meaningful commit messages, `Co-authored-by:` for pair work, never force-push `main`
+- [x] Create **one private** GitHub repo → `abdullah-al-mahmud-18/cse755-project` (private setting not verified from here)
+- [ ] Add every member as a collaborator (GitHub web UI: add `LailaSumiyaKhan`)
+- [x] Add the instructor with **read** access → not needed (group decision)
+- [ ] Protect `main`: require PR + at least 1 review, block force-push (GitHub web UI; enforced rules on a private repo need GitHub Pro, which is free with the Student Developer Pack; otherwise follow the rule by agreement)
+- [x] Create folders: `configs/`, `src/`, `experiments/`, `tests/`, `results/`, `report/`
+- [x] Add empty files: `src/data.py`, `src/model.py`, `src/loss.py`, `src/train.py`, `src/eval.py`
+- [x] Add `.gitignore` (dataset folder, checkpoints, `__pycache__`, `.venv`, large files)
+- [x] ~~Add `requirements.txt`~~ → we use **uv**: pinned versions (torch 2.16.0 cu132, torchvision 0.29.2, numpy, matplotlib, tqdm) in `pyproject.toml` + `uv.lock` (group decision; `uv export --format requirements-txt` can produce one if ever needed)
+- [x] Add a README skeleton with these headings: Video link (top), Overview, Setup, One-command run, Group card, Appendix A settings, Expected outputs & timings, AI usage statement
+- [x] Fill the **group card table**: GitHub username → real name → student ID → area owned (area column TBD)
+- [x] Add the Appendix A settings + working to README
+- [x] Add a short CONTRIBUTING note (`CONTRIBUTING.md`): branch per feature, meaningful commit messages, `Co-authored-by:` for pair work, never force-push `main`
 - [ ] `[ALL]` Every member clones the repo and confirms push access to a branch
 - [ ] Each member makes a first small PR (e.g. adds their own row to the group card) and someone else reviews it, so that everyone has a PR + review early
 
@@ -85,7 +85,7 @@ Write this **yourselves**; copying a textbook derivation line by line earns zero
 
 - [ ] Load Fashion-MNIST via torchvision (downloaded in code, **not committed**)
 - [ ] Scale pixels to [0, 1]
-- [ ] (CPU-only option) Add a 14×14 downsampling flag; record which size is used
+- [x] ~~(CPU-only option) Add a 14×14 downsampling flag~~ → not needed: we train at **28×28** on GPU
 - [ ] Split 60k train → **55,000 train / 5,000 validation** using the group seed
 - [ ] Verify the split is identical across two runs with the same seed
 - [ ] Build train/val/test DataLoaders (batch size from config, shuffle only train)
@@ -135,7 +135,7 @@ Write this **yourselves**; copying a textbook derivation line by line earns zero
 ## Phase 8: Training loop & logging (Dec 15–18) `[A2]` → `src/train.py`
 
 - [ ] Adam optimizer (start lr = 1e-3, batch size = 128)
-- [ ] Set seeds for **Python, NumPy, PyTorch** (plus CUDA if used, and deterministic flags)
+- [ ] Set seeds for **Python, NumPy, PyTorch** (plus CUDA and deterministic cuDNN flags, since we train on GPU)
 - [ ] Log the **device** and **total training time**
 - [ ] Each epoch, for **train and val**, log: total loss, recon term, KL term, per-dim KL
 - [ ] Save logs to `results/` as CSV/JSON (small files)
