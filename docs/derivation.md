@@ -449,20 +449,29 @@ $$
   $\bar{K}$, the per-dimension vector $(\bar{K}_1, \dots, \bar{K}_d)$, the
   negative ELBO $\bar{R} + \bar{K}$, and the training loss $\bar{R} + \beta\bar{K}$.
 
-## 10. Implementation map (fill in once `src/model.py` and `src/loss.py` exist)
+## 10. Implementation map
+
+Line numbers refer to the code as first implemented (Phases 5–8). Update them
+if the files change.
 
 | Derivation step | Equation (section) | File | Line(s) |
 |---|---|---|---|
-| Encoder outputs $\mu$, $s = \log\sigma^2$ | §1.2, §8 | `src/model.py` | |
-| $\sigma = \exp(s/2)$ and $z = \mu + \sigma \odot \varepsilon$ | §7 | `src/model.py` | |
-| Decoder outputs logits $\ell(z)$ (no final sigmoid) | §4.2 | `src/model.py` | |
-| Reconstruction $R_b$: BCE from logits, summed over pixels | §4.1–4.2, §9 | `src/loss.py` | |
-| Per-dimension KL $K_{b,j}$ | §6 | `src/loss.py` | |
-| Total KL $K_b = \sum_j K_{b,j}$ | §5.3 | `src/loss.py` | |
-| Mean over batch for both terms | §9 | `src/loss.py` | |
-| Loss $= \bar{R} + \beta \bar{K}$ | §3, §9 | `src/loss.py` | |
-| Negative ELBO $\bar{R} + \bar{K}$ for reporting | §3 | `src/loss.py` / `src/eval.py` | |
-| Test: $K = 0$ at $\mu = 0$, $s = 0$ | §6 | `tests/` | |
+| Encoder outputs $\mu$ and $s = \log\sigma^2$ (two linear heads, no activation) | §1.2, §8 | `src/model.py` | 48–49, 53 |
+| $\sigma = \exp(s/2)$ | §7, §8 | `src/model.py` | 120 |
+| $\varepsilon \sim \mathcal{N}(0, I)$ | §7 | `src/model.py` | 121 |
+| $z = \mu + \sigma \odot \varepsilon$ | §7 | `src/model.py` | 122 |
+| Decoder outputs logits $\ell(z)$, no final sigmoid | §4.2 | `src/model.py` | 75, 82 |
+| BCE from logits, $\operatorname{softplus}(\ell) - x\ell$ per pixel | §4.1–4.2 | `src/loss.py` | 40 |
+| $R_b$: sum over the 784 pixels | §4.1, §9 | `src/loss.py` | 41 |
+| Per-dimension KL $\tfrac12(\mu_j^2 + e^{s_j} - s_j - 1)$ | §5.2, §6 | `src/loss.py` | 50 |
+| $K_b = \sum_j K_{b,j}$ | §5.3 | `src/loss.py` | 55, 72 |
+| Mean over batch: reconstruction | §9 | `src/loss.py` | 70 |
+| Mean over batch: KL | §9 | `src/loss.py` | 72 |
+| Training loss $\bar{R} + \beta \bar{K}$ | §3, §9 | `src/loss.py` | 74 |
+| Negative ELBO $\bar{R} + \bar{K}$ (reported) | §3 | `src/loss.py` | 77 |
+| Per-dimension KL averaged over the batch, $\bar{K}_j$ | §6 | `src/loss.py` | 78 |
+| Minimise the loss (gradient step on $-$ELBO) | §3 | `src/train.py` | 163, 171 |
+| Test: $K = 0$ exactly at $\mu = 0,\ s = 0$ | §6 | `tests/test_kl.py` | 17 |
 
 ## Review checklist (for the reviewing member)
 
