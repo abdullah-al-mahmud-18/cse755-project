@@ -63,19 +63,17 @@
 
 ## Phase 3: ELBO derivation (Dec 12–16) `[A1]`
 
-Write this **yourselves**; copying a textbook derivation line by line earns zero, even with a citation.
-
-- [ ] Start from log p(x) and introduce the approximate posterior q(z|x)
-- [ ] Derive the ELBO (Jensen's inequality or the KL-gap identity)
-- [ ] Split the ELBO into the **reconstruction term** and the **KL term**
-- [ ] Write the β-weighted training loss (negative ELBO with β on KL)
-- [ ] Derive the **closed-form KL** between a diagonal Gaussian and N(0, I)
-- [ ] Write the per-dimension KL expression (needed for logging and Exp D)
-- [ ] Write the reconstruction term for your chosen likelihood (BCE or Gaussian MSE form)
-- [ ] Explain the **reparameterization trick** and why it's needed (gradients through sampling)
-- [ ] Explain why the encoder predicts **log-variance** instead of variance
-- [ ] Note the reduction convention: **sum over pixels/latent dims, then mean over batch** for both terms
-- [ ] Save the derivation draft to `docs/derivation` (or `report/`)
+- [x] Start from log p(x) and introduce the approximate posterior q(z|x)
+- [x] Derive the ELBO (Jensen's inequality or the KL-gap identity) → both routes
+- [x] Split the ELBO into the **reconstruction term** and the **KL term**
+- [x] Write the β-weighted training loss (negative ELBO with β on KL)
+- [x] Derive the **closed-form KL** between a diagonal Gaussian and N(0, I)
+- [x] Write the per-dimension KL expression (needed for logging and Exp D)
+- [x] Write the reconstruction term for your chosen likelihood (BCE or Gaussian MSE form)
+- [x] Explain the **reparameterization trick** and why it's needed (gradients through sampling)
+- [x] Explain why the encoder predicts **log-variance** instead of variance
+- [x] Note the reduction convention: **sum over pixels/latent dims, then mean over batch** for both terms
+- [x] Save the derivation draft to `docs/derivation` (or `report/`) → `docs/derivation.md`
 - [ ] Have another member review the derivation for sign errors
 - [ ] Later: verify the coded loss matches each line (see Phase 6 cross-check)
 
