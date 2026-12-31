@@ -60,6 +60,13 @@ uv run python run_all.py           # full reproduction: every figure and table
 uv run python run_all.py --quick   # short version, finishes in under 10 minutes
 ```
 
+Train a single run (see `guidelines_to_run_and_test.md` for details):
+
+```bash
+uv run python -m src.train --config configs/baseline.json --quick   # a few minutes at most
+uv run python -m src.train --config configs/baseline.json           # full baseline run
+```
+
 Run the tests:
 
 ```bash
@@ -102,3 +109,4 @@ every run on our hardware._
 | Claude Code (Claude Opus 5.5) | Turning the project guidelines into a step-by-step todo list | `project_todo_list.md` | _TBD_ |
 | Claude Code (Claude Opus 5.5) | Repository scaffolding: Python/uv setup, dependency pinning, folder structure, `.gitignore`, README skeleton, contributing guide | `pyproject.toml`, `uv.lock`, `.gitignore`, `README.md`, `CONTRIBUTING.md` | _TBD_ |
 | Claude Code (Claude Opus 5.5) | Drafting the ELBO derivation (Phase 3): ELBO via Jensen and the KL-gap identity, Bernoulli reconstruction term, closed-form and per-dimension KL, reparameterisation, log-variance, reduction convention; key formulas checked numerically against `torch.distributions` and Monte Carlo | `docs/derivation.md` | _TBD_ |
+| Claude Code (Claude Opus 5.5) | Implementing Phases 4–8: data pipeline, convolutional VAE, loss, required tests, training loop with logging and `--quick` mode, baseline config, implementation map, run/test guide | `src/data.py`, `src/model.py`, `src/loss.py`, `src/train.py`, `tests/`, `configs/baseline.json`, `docs/derivation.md`, `guidelines_to_run_and_test.md` | _TBD_ |
