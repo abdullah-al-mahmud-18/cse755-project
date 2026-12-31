@@ -75,71 +75,71 @@
 - [x] Note the reduction convention: **sum over pixels/latent dims, then mean over batch** for both terms
 - [x] Save the derivation draft to `docs/derivation` (or `report/`) → `docs/derivation.md`
 - [ ] Have another member review the derivation for sign errors
-- [ ] Later: verify the coded loss matches each line (see Phase 6 cross-check)
+- [x] Later: verify the coded loss matches each line (see Phase 6 cross-check) → implementation map in `docs/derivation.md` §10
 
 ---
 
 ## Phase 4: Data pipeline (Dec 13–15) `[A2]` → `src/data.py`
 
-- [ ] Load Fashion-MNIST via torchvision (downloaded in code, **not committed**)
-- [ ] Scale pixels to [0, 1]
+- [x] Load Fashion-MNIST via torchvision (downloaded in code, **not committed**)
+- [x] Scale pixels to [0, 1]
 - [x] ~~(CPU-only option) Add a 14×14 downsampling flag~~ → not needed: we train at **28×28** on GPU
-- [ ] Split 60k train → **55,000 train / 5,000 validation** using the group seed
-- [ ] Verify the split is identical across two runs with the same seed
-- [ ] Build train/val/test DataLoaders (batch size from config, shuffle only train)
-- [ ] Make sure the test set is only touched for final report numbers
-- [ ] Sanity check: print shapes, min/max pixel values, class counts
+- [x] Split 60k train → **55,000 train / 5,000 validation** using the group seed
+- [ ] Verify the split is identical across two runs with the same seed (implemented: `tests/test_data_split.py` + `python -m src.data`; **run to confirm**)
+- [x] Build train/val/test DataLoaders (batch size from config, shuffle only train)
+- [x] Make sure the test set is only touched for final report numbers (separate `get_test_dataset()`, never used by `src/train.py`)
+- [ ] Sanity check: print shapes, min/max pixel values, class counts (implemented: `python -m src.data`; **run to confirm**)
 - [ ] Open PR → review → merge
 
 ---
 
 ## Phase 5: Model (Dec 13–16) `[A3]` → `src/model.py`
 
-- [ ] Encoder: image → `mu` and `logvar` (each of size latent_dim)
-- [ ] Reparameterization: z = μ + σ ⊙ ε, ε ~ N(0, I), with σ computed from `logvar`
-- [ ] Decoder: z → pixel parameters (logits for Bernoulli, or means for Gaussian)
-- [ ] Make latent size and image size configurable
-- [ ] Add a `sample(n)` path: draw z ~ N(0, I) → decode
-- [ ] Check: no pretrained weights, no library VAE class, no unchanged tutorial code
-- [ ] Sanity check: forward pass on one batch, print output shapes
+- [x] Encoder: image → `mu` and `logvar` (each of size latent_dim)
+- [x] Reparameterization: z = μ + σ ⊙ ε, ε ~ N(0, I), with σ computed from `logvar`
+- [x] Decoder: z → pixel parameters (logits for Bernoulli, or means for Gaussian)
+- [x] Make latent size and image size configurable
+- [x] Add a `sample(n)` path: draw z ~ N(0, I) → decode
+- [x] Check: no pretrained weights, no library VAE class, no unchanged tutorial code
+- [ ] Sanity check: forward pass on one batch, print output shapes (implemented: `python -m src.model`; **run to confirm**)
 - [ ] Open PR → review → merge
 
 ---
 
 ## Phase 6: Loss (Dec 14–16) `[A4]` → `src/loss.py`
 
-- [ ] Reconstruction term: **sum over pixels**, then **mean over batch**
-- [ ] KL term (closed form): **sum over latent dims**, then **mean over batch**
-- [ ] Per-dimension KL: mean over batch, **not** summed over dims (vector of length latent_dim)
-- [ ] Total loss = recon + β · KL
-- [ ] Return recon, KL, total, and per-dim KL separately (all in **nats per image**)
-- [ ] Watch the pitfalls: sign of ELBO (the loss should **decrease**), consistent sum/mean, BCE needs [0,1] inputs
-- [ ] `[A1]` + `[A4]` cross-check: map each derivation line to a code line (this feeds the Implementation Map in the report)
+- [x] Reconstruction term: **sum over pixels**, then **mean over batch**
+- [x] KL term (closed form): **sum over latent dims**, then **mean over batch**
+- [x] Per-dimension KL: mean over batch, **not** summed over dims (vector of length latent_dim)
+- [x] Total loss = recon + β · KL
+- [x] Return recon, KL, total, and per-dim KL separately (all in **nats per image**)
+- [x] Watch the pitfalls: sign of ELBO (the loss should **decrease**), consistent sum/mean, BCE needs [0,1] inputs
+- [x] `[A1]` + `[A4]` cross-check: map each derivation line to a code line (this feeds the Implementation Map in the report)
 - [ ] Open PR → review → merge
 
 ---
 
 ## Phase 7: Required tests (Dec 15–17) `[A4]` + `[A3]` → `tests/`
 
-- [ ] Test 1: KL == 0 exactly when μ = 0 and log σ² = 0
-- [ ] Test 2: correct output shapes for encoder (mu, logvar), decoder, and loss outputs
-- [ ] Test 3: same seed → two runs give the **same first-epoch loss**
-- [ ] Make tests runnable with one command (e.g. `python -m pytest tests/` or plain `unittest`). If you use pytest, check it's allowed or stick to `unittest` (stdlib)
-- [ ] Confirm all three pass locally
+- [x] Test 1: KL == 0 exactly when μ = 0 and log σ² = 0
+- [x] Test 2: correct output shapes for encoder (mu, logvar), decoder, and loss outputs
+- [x] Test 3: same seed → two runs give the **same first-epoch loss**
+- [x] Make tests runnable with one command → `uv run python -m unittest discover -s tests -v` (stdlib `unittest`)
+- [ ] Confirm all three pass locally (**run to confirm**)
 - [ ] Open PR → review → merge
 
 ---
 
 ## Phase 8: Training loop & logging (Dec 15–18) `[A2]` → `src/train.py`
 
-- [ ] Adam optimizer (start lr = 1e-3, batch size = 128)
-- [ ] Set seeds for **Python, NumPy, PyTorch** (plus CUDA and deterministic cuDNN flags, since we train on GPU)
-- [ ] Log the **device** and **total training time**
-- [ ] Each epoch, for **train and val**, log: total loss, recon term, KL term, per-dim KL
-- [ ] Save logs to `results/` as CSV/JSON (small files)
-- [ ] Save checkpoints **outside** git (gitignored folder)
-- [ ] Read all hyperparameters from a config file
-- [ ] Add a `--quick` mode (fewer epochs and/or data subset) that finishes in **< 10 min**
+- [x] Adam optimizer (start lr = 1e-3, batch size = 128)
+- [x] Set seeds for **Python, NumPy, PyTorch** (plus CUDA and deterministic cuDNN flags, since we train on GPU)
+- [x] Log the **device** and **total training time**
+- [x] Each epoch, for **train and val**, log: total loss, recon term, KL term, per-dim KL
+- [x] Save logs to `results/` as CSV/JSON (small files) → `results/<run_name>/history.csv` + `summary.json`
+- [x] Save checkpoints **outside** git (gitignored folder) → `checkpoints/<run_name>.pt`
+- [x] Read all hyperparameters from a config file → `configs/baseline.json`
+- [x] Add a `--quick` mode (fewer epochs and/or data subset) that finishes in **< 10 min**
 - [ ] Time a quick run on the slowest member's laptop
 - [ ] Do a first full baseline run (β = 1, large latent) and check that the loss goes down and samples look like clothing
 - [ ] Open PR → review → merge
