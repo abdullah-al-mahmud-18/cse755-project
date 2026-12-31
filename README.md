@@ -101,3 +101,4 @@ every run on our hardware._
 |---|---|---|---|
 | Claude Code (Claude Opus 5.5) | Turning the project guidelines into a step-by-step todo list | `project_todo_list.md` | _TBD_ |
 | Claude Code (Claude Opus 5.5) | Repository scaffolding: Python/uv setup, dependency pinning, folder structure, `.gitignore`, README skeleton, contributing guide | `pyproject.toml`, `uv.lock`, `.gitignore`, `README.md`, `CONTRIBUTING.md` | _TBD_ |
+| Claude Code (Claude Opus 5.5) | Drafting the ELBO derivation (Phase 3): ELBO via Jensen and the KL-gap identity, Bernoulli reconstruction term, closed-form and per-dimension KL, reparameterisation, log-variance, reduction convention; key formulas checked numerically against `torch.distributions` and Monte Carlo | `docs/derivation.md` | _TBD_ |
