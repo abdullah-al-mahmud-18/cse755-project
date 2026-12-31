@@ -1,17 +1,31 @@
 [project]
 name = "cse755-project"
 version = "0.1.0"
-description = "Add your description here"
+description = "CSE 755 group project (null_pointer): a variational autoencoder on Fashion-MNIST, built from scratch in PyTorch"
 readme = "README.md"
 authors = [
     { name = "Abdullah Al Mahmud", email = "mahmudmridul.185@gmail.com" }
 ]
-requires-python = ">=3.15"
-dependencies = []
+requires-python = "==3.12.*"
+dependencies = [
+    "matplotlib==3.11.2",
+    "numpy==2.6.0",
+    "torch==2.16.0",
+    "torchvision==0.29.2",
+    "tqdm==4.70.2",
+]
 
-[project.scripts]
-cse755-project = "cse755_project:main"
+[tool.uv]
+# Not an installable package: code lives in flat files under src/
+# (src/data.py, src/model.py, ...) as the project guidelines require.
+package = false
 
-[build-system]
-requires = ["uv_build>=0.13.13,<0.14.0"]
-build-backend = "uv_build"
+# PyTorch CUDA 13.2 wheels (matches the NVIDIA driver on our training PC).
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu132" }
+torchvision = { index = "pytorch-cu132" }
