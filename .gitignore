@@ -8,3 +8,21 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Dataset (downloaded in code by torchvision, never committed)
+data/
+
+# Model checkpoints and other large binaries
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.zip
+*.tar.gz
+*.mp4
+
+# Tooling and OS noise
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
