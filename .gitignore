@@ -22,6 +22,12 @@ checkpoints/
 *.tar.gz
 *.mp4
 
+# Generated outputs that are NOT report material (the full results/ tree is committed):
+# --quick pipeline outputs (regenerated live in the demo) and single-checkpoint evaluations
+results/quick/
+results/eval/
+results/runs/*_quick/
+
 # Tooling and OS noise
 .ipynb_checkpoints/
 .pytest_cache/
