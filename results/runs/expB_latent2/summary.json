@@ -1,0 +1,61 @@
+{
+  "run_name": "expB_latent2",
+  "quick": false,
+  "config": {
+    "run_name": "expB_latent2",
+    "seed": 1022,
+    "split_seed": 1022,
+    "data_root": "data",
+    "image_size": 28,
+    "val_size": 5000,
+    "batch_size": 128,
+    "latent_dim": 2,
+    "base_channels": 32,
+    "hidden_dim": 256,
+    "beta": 1.0,
+    "lr": 0.001,
+    "epochs": 30,
+    "device": "auto",
+    "deterministic": true,
+    "results_dir": "results/runs",
+    "checkpoint_dir": "checkpoints",
+    "quick": {
+      "epochs": 3,
+      "train_subset": 10000,
+      "val_subset": 2000
+    }
+  },
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 3060",
+  "torch_version": "2.16.0+cu132",
+  "cuda_version": "13.2",
+  "python_version": "3.12.3",
+  "num_train": 55000,
+  "num_val": 5000,
+  "num_parameters": 1648389,
+  "data_load_seconds": 0.1288915030008866,
+  "train_seconds": 50.854438188999666,
+  "final_train": {
+    "epoch": 30,
+    "split": "train",
+    "loss": 256.01666259765625,
+    "recon": 249.50950622558594,
+    "kl": 6.5071539878845215,
+    "neg_elbo": 256.01666259765625,
+    "kl_dim_0": 3.3554587364196777,
+    "kl_dim_1": 3.1516926288604736,
+    "seconds": 1.6565593859995715
+  },
+  "final_val": {
+    "epoch": 30,
+    "split": "val",
+    "loss": 258.2891540527344,
+    "recon": 251.59478759765625,
+    "kl": 6.6943888664245605,
+    "neg_elbo": 258.2891540527344,
+    "kl_dim_0": 3.4587697982788086,
+    "kl_dim_1": 3.2356185913085938,
+    "seconds": 0.06287906199941062
+  },
+  "checkpoint": "checkpoints/expB_latent2.pt"
+}
