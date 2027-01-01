@@ -9,8 +9,8 @@ Usage (from the repository root):
 Every hyperparameter comes from the JSON config (see DEFAULT_CONFIG for every
 key and its meaning). Outputs:
 
-    results/<run_name>/history.csv   one row per epoch and split (train / val)
-    results/<run_name>/summary.json  config, device, timings, final metrics
+    results/runs/<run_name>/history.csv   one row per epoch and split (train / val)
+    results/runs/<run_name>/summary.json  config, device, timings, final metrics
     checkpoints/<run_name>.pt        final model weights (gitignored)
 """
 
@@ -51,7 +51,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "epochs": 30,
     "device": "auto",  # "auto" (CUDA if available), "cuda" or "cpu"
     "deterministic": True,  # deterministic cuDNN/cuBLAS kernels (reproducible, slightly slower)
-    "results_dir": "results",
+    "results_dir": "results/runs",  # one folder per run: results/runs/<run_name>/
     "checkpoint_dir": "checkpoints",
     "quick": {  # overrides applied by --quick
         "epochs": 3,
