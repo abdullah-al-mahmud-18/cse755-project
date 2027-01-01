@@ -85,10 +85,10 @@
 - [x] Scale pixels to [0, 1]
 - [x] ~~(CPU-only option) Add a 14×14 downsampling flag~~ → not needed: we train at **28×28** on GPU
 - [x] Split 60k train → **55,000 train / 5,000 validation** using the group seed
-- [ ] Verify the split is identical across two runs with the same seed (implemented: `tests/test_data_split.py` + `python -m src.data`; **run to confirm**)
+- [x] Verify the split is identical across two runs with the same seed (`tests/test_data_split.py` + `python -m src.data`: confirmed)
 - [x] Build train/val/test DataLoaders (batch size from config, shuffle only train)
 - [x] Make sure the test set is only touched for final report numbers (separate `get_test_dataset()`, never used by `src/train.py`)
-- [ ] Sanity check: print shapes, min/max pixel values, class counts (implemented: `python -m src.data`; **run to confirm**)
+- [x] Sanity check: print shapes, min/max pixel values, class counts (`python -m src.data`: confirmed)
 - [ ] Open PR → review → merge
 
 ---
@@ -101,7 +101,7 @@
 - [x] Make latent size and image size configurable
 - [x] Add a `sample(n)` path: draw z ~ N(0, I) → decode
 - [x] Check: no pretrained weights, no library VAE class, no unchanged tutorial code
-- [ ] Sanity check: forward pass on one batch, print output shapes (implemented: `python -m src.model`; **run to confirm**)
+- [x] Sanity check: forward pass on one batch, print output shapes (`python -m src.model`: confirmed)
 - [ ] Open PR → review → merge
 
 ---
@@ -125,7 +125,7 @@
 - [x] Test 2: correct output shapes for encoder (mu, logvar), decoder, and loss outputs
 - [x] Test 3: same seed → two runs give the **same first-epoch loss**
 - [x] Make tests runnable with one command → `uv run python -m unittest discover -s tests -v` (stdlib `unittest`)
-- [ ] Confirm all three pass locally (**run to confirm**)
+- [x] Confirm all three pass locally (18 tests incl. extras, all OK)
 - [ ] Open PR → review → merge
 
 ---
@@ -140,88 +140,91 @@
 - [x] Save checkpoints **outside** git (gitignored folder) → `checkpoints/<run_name>.pt`
 - [x] Read all hyperparameters from a config file → `configs/baseline.json`
 - [x] Add a `--quick` mode (fewer epochs and/or data subset) that finishes in **< 10 min**
-- [ ] Time a quick run on the slowest member's laptop
-- [ ] Do a first full baseline run (β = 1, large latent) and check that the loss goes down and samples look like clothing
+- [x] Time a quick run → `src.train --quick`: 2.6 s training on the RTX 3060; whole `run_all.py --quick` on the **CPU** (i5-9500): 1 min 48 s. (Still worth timing once on Laila's laptop)
+- [x] Do a first full baseline run (β = 1, large latent) and check that the loss goes down and samples look like clothing → val −ELBO 237.19, 52.8 s, samples look like clothing
 - [ ] Open PR → review → merge
 
 ---
 
 ## Phase 9: Evaluation utilities (Dec 16–19) `[A4]` → `src/eval.py`
 
-- [ ] Compute val (and final test) recon, KL, negative ELBO in nats/image
-- [ ] Reconstruction grid (originals vs reconstructions)
-- [ ] Prior sample grid (decode z ~ N(0, I))
-- [ ] Per-dimension KL bar plot
-- [ ] Latent scatter of posterior means colored by class (2D, or 3 pairwise plots if 3D)
-- [ ] Latent traversal grid (one dim from −3 to 3, others fixed)
-- [ ] Interpolation between two images of different classes
-- [ ] Results table writer (CSV/Markdown)
-- [ ] Every plot saved to `results/` with a clear filename
+- [x] Compute val (and final test) recon, KL, negative ELBO in nats/image → `evaluate()` (same code path as training) + `python -m src.eval --checkpoint … [--test]`
+- [x] Reconstruction grid (originals vs reconstructions) → `plot_image_rows()`
+- [x] Prior sample grid (decode z ~ N(0, I)) → `prior_samples()` + `plot_image_panels()`
+- [x] Per-dimension KL bar plot → `plot_kl_per_dim()` (linear + log panel, activity threshold)
+- [x] Latent scatter of posterior means colored by class (2D, or 3 pairwise plots if 3D) → `plot_latent_scatter()` (one panel per class, colour-blind safe) + `plot_latent_overview()`
+- [x] Latent traversal grid (one dim from −3 to 3, others fixed) → `plot_traversals()`
+- [x] Interpolation between two images of different classes → `interpolation_latents()` (used in `experiments/exp_c_traversals.py`)
+- [x] Results table writer (CSV/Markdown) → `write_table()`
+- [x] Every plot saved to `results/` with a clear filename → `results/figures/exp<X>_<what>.png`
+- [x] Extras: active units (Burda et al.), importance-sampled log-likelihood, loss curves, per-dim KL heatmap over epochs, aggregate-posterior histogram, 2-D latent manifold; tests in `tests/test_eval.py`
 - [ ] Open PR → review → merge
 
 ---
 
 ## Phase 10: Configs & one-command run (Dec 17–20) `[A7]`
 
-- [ ] One config file per experiment run in `configs/` (A: one per β, B: one per latent size, C, D, E, F: one per seed)
-- [ ] Keep **epochs, lr, batch size identical** across runs that get compared
-- [ ] `run_all.py` (or similar): runs every experiment → regenerates **every** figure and table
-- [ ] `run_all.py --quick`: same pipeline, finishes in < 10 min
-- [ ] Test from a **fresh clone in an empty folder** on another member's machine
-- [ ] README: exact commands, expected outputs (file list), training times per run
+- [x] One config file per experiment run in `configs/` (A: one per β, B: one per latent size, C, D, E, F: one per seed) → 9 configs; the run registry `experiments/common.py` maps each run to its config (second-seed copies override only the seed)
+- [x] Keep **epochs, lr, batch size identical** across runs that get compared (30 / 1e-3 / 128 everywhere)
+- [x] `run_all.py` (or similar): runs every experiment → regenerates **every** figure and table (14 runs, 23 figures, 10 tables, 13 min 51 s on the GPU)
+- [x] `run_all.py --quick`: same pipeline, finishes in < 10 min (24 s GPU, 1 min 48 s CPU; outputs in `results/quick/`, gitignored)
+- [ ] Test from a **fresh clone in an empty folder** on another member's machine (simulated on our PC: committed files copied to an empty folder → `uv sync` → `run_all.py --quick` worked in 40.5 s incl. dataset download; still to do on Laila's machine after the PR is merged)
+- [x] README: exact commands, expected outputs (file list), training times per run
 - [ ] Open PR → review → merge
 
 ---
 
 ## Phase 11: Experiments (Dec 19–27)
 
-**Before starting:** keep a shared **run log** (spreadsheet or markdown) of *every* run, including failed ones: config, hyperparameters, outcome, hardware, time. This becomes the report's Run Table and Timings appendices.
+**Before starting:** keep a shared **run log** (→ `docs/run_log.md`) (spreadsheet or markdown) of *every* run, including failed ones: config, hyperparameters, outcome, hardware, time. This becomes the report's Run Table and Timings appendices.
 
 ### Exp A: β sweep `[A5]`
-- [ ] Train with each of your 3 β values (same epochs/lr/batch)
-- [ ] Table: val recon, val KL, val negative ELBO per β
-- [ ] Reconstruction grid per β
-- [ ] Prior sample grid per β
-- [ ] Write a short interpretation of the recon-vs-KL trade-off, **citing numbers/figures**
+- [x] Train with each of your 3 β values (same epochs/lr/batch)
+- [x] Table: val recon, val KL, val negative ELBO per β
+- [x] Reconstruction grid per β
+- [x] Prior sample grid per β
+- [x] Write a short interpretation of the recon-vs-KL trade-off, **citing numbers/figures**
 
 ### Exp B: Latent size `[A5]`
-- [ ] Train with small and large latent size (same β, same settings)
-- [ ] Same table as A
-- [ ] For the small latent model: scatter of posterior means colored by class (3 pairwise plots if size = 3)
-- [ ] Side-by-side comparison of reconstructions and samples
-- [ ] Short interpretation
+- [x] Train with small and large latent size (same β, same settings)
+- [x] Same table as A
+- [x] For the small latent model: scatter of posterior means colored by class (3 pairwise plots if size = 3)
+- [x] Side-by-side comparison of reconstructions and samples
+- [x] Short interpretation
 
 ### Exp C: Traversals & interpolation `[A6]` (use the large latent model)
-- [ ] Pick **at least 3** latent dims (tip: pick ones with high per-dim KL)
-- [ ] Traverse each from −3 to 3 with the others fixed
-- [ ] Interpolate between latent codes of two images from **different classes**
-- [ ] Describe what each traversed dim seems to control
+- [x] Pick **at least 3** latent dims (tip: pick ones with high per-dim KL) → the 5 highest-KL dims
+- [x] Traverse each from −3 to 3 with the others fixed
+- [x] Interpolate between latent codes of two images from **different classes**
+- [x] Describe what each traversed dim seems to control
 
 ### Exp D: Posterior collapse `[A6]`
-- [ ] Produce collapse on purpose (e.g. very large β, or an over-strong decoder)
-- [ ] Plot per-dim KL: normal run vs collapsed run
-- [ ] Explain how collapse shows in the plot (dims with KL ≈ 0 are unused)
-- [ ] Explain **why** it happens
+- [x] Produce collapse on purpose (e.g. very large β, or an over-strong decoder) → β = 100 (chosen by a β scan, see run log); β = 25, 50 show the path
+- [x] Plot per-dim KL: normal run vs collapsed run
+- [x] Explain how collapse shows in the plot (dims with KL ≈ 0 are unused)
+- [x] Explain **why** it happens
 
 ### Exp E: KL-off sanity check `[A6]`
-- [ ] Train with β = 0
-- [ ] Reconstruction grid + prior sample grid
-- [ ] Explain why it acts like a plain autoencoder and not a generative model (posterior not pulled to the prior, so prior samples land in empty latent regions)
+- [x] Train with β = 0
+- [x] Reconstruction grid + prior sample grid
+- [x] Explain why it acts like a plain autoencoder and not a generative model (posterior not pulled to the prior, so prior samples land in empty latent regions)
 
 ### Exp F: Seeds `[A5]` or `[A2]`
-- [ ] Rerun baseline with seed `s`
-- [ ] Rerun baseline with seed `s + 1`
-- [ ] Side-by-side numbers + comment on the size of the difference
-- [ ] (Recommended) Where you claim a comparison in A or B, check it holds across both seeds; grading mentions "more than one seed where a comparison is claimed"
+- [x] Rerun baseline with seed `s`
+- [x] Rerun baseline with seed `s + 1`
+- [x] Side-by-side numbers + comment on the size of the difference
+- [x] (Recommended) Where you claim a comparison in A or B, check it holds across both seeds; grading mentions "more than one seed where a comparison is claimed" → every compared run has a seed-1023 copy; all orderings hold (`expF_seed_spread_all_runs.md`)
+
+Interpretations of A–F with numbers: `docs/experiment_notes.md`.
 
 ### Wrap-up
-- [ ] Run final numbers on the **test set** once
-- [ ] Confirm `run_all.py` regenerates **every** figure and table used in the report
-- [ ] Commit figures/tables to `results/` (small files only)
+- [x] Run final numbers on the **test set** once
+- [x] Confirm `run_all.py` regenerates **every** figure and table used in the report
+- [ ] Commit figures/tables to `results/` (small files only) → commands in `commits.md`
 
 ### Optional (only if time remains)
 - [ ] Conditional VAE (class label as input)
-- [ ] Importance-sampling log-likelihood estimate vs ELBO
+- [x] Importance-sampling log-likelihood estimate vs ELBO
 
 ---
 

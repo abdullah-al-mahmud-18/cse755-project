@@ -14,7 +14,7 @@
   "epochs": 30,
   "device": "auto",
   "deterministic": true,
-  "results_dir": "results",
+  "results_dir": "results/runs",
   "checkpoint_dir": "checkpoints",
   "quick": {
     "epochs": 3,

@@ -1,0 +1,24 @@
+{
+  "run_name": "expF_seed1023",
+  "seed": 1023,
+  "split_seed": 1022,
+  "data_root": "data",
+  "image_size": 28,
+  "val_size": 5000,
+  "batch_size": 128,
+  "latent_dim": 16,
+  "base_channels": 32,
+  "hidden_dim": 256,
+  "beta": 1.0,
+  "lr": 0.001,
+  "epochs": 30,
+  "device": "auto",
+  "deterministic": true,
+  "results_dir": "results/runs",
+  "checkpoint_dir": "checkpoints",
+  "quick": {
+    "epochs": 3,
+    "train_subset": 10000,
+    "val_subset": 2000
+  }
+}

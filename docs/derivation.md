@@ -451,8 +451,8 @@ $$
 
 ## 10. Implementation map
 
-Line numbers refer to the code as first implemented (Phases 5–8). Update them
-if the files change.
+Line numbers refer to the code as of Phase 11 (model, loss and training code
+unchanged since Phases 5–8). Update them if the files change.
 
 | Derivation step | Equation (section) | File | Line(s) |
 |---|---|---|---|
@@ -472,6 +472,9 @@ if the files change.
 | Per-dimension KL averaged over the batch, $\bar{K}_j$ | §6 | `src/loss.py` | 78 |
 | Minimise the loss (gradient step on $-$ELBO) | §3 | `src/train.py` | 163, 171 |
 | Test: $K = 0$ exactly at $\mu = 0,\ s = 0$ | §6 | `tests/test_kl.py` | 17 |
+| Reported validation/test $\bar{R}$, $\bar{K}$, $-$ELBO: the same loss code without an optimiser | §3, §9 | `src/eval.py` | 107 |
+| (Extension) importance weights $\log w_k = \log p(x \mid z_k) + \log p(z_k) - \log q(z_k \mid x)$, $z_k = \mu + \sigma \odot \varepsilon_k$ | §1.4 | `src/eval.py` | 171, 175–180 |
+| (Extension) $\log p(x) \approx \log \frac{1}{K} \sum_k w_k$ (never looser than the ELBO) | §1.4 | `src/eval.py` | 182 |
 
 ## Review checklist (for the reviewing member)
 
