@@ -21,7 +21,20 @@ ready-made VAE classes are used.
 | Optimiser | Adam |
 | Compute | NVIDIA GeForce RTX 3060 (12 GB); the code falls back to CPU if no GPU is present |
 
-_TBD: one-paragraph summary of results._
+**Results in one paragraph.** The β = 1, d = 16 baseline reaches a validation
+negative ELBO of **237.19 nats per image** (test: 238.13; importance-sampled
+test NLL: 235.65). Experiment A shows the β trade-off: from β = 1 to 8 the KL
+falls from 14.6 to 4.2 nats while the reconstruction term rises by 33 nats.
+Experiment B: latent size 16 beats 2 by about 21 nats, yet uses only 9 of its
+16 dimensions. Experiment D produces total posterior collapse at β = 100
+(KL = 0.000, the decoder outputs one average image). It also shows that the
+normal run already has 7 collapsed dimensions. Experiment E (β = 0) gives the
+best reconstructions (210.9 nats) but useless prior samples, because its codes
+spread to a standard deviation of about 4 instead of 1. Experiment F: seeds
+1022 and 1023 differ by 0.58 nats (0.25%). Every compared configuration was
+trained with both seeds, and every claimed ordering holds for both. Details:
+[`docs/experiment_notes.md`](docs/experiment_notes.md); every run:
+[`docs/run_log.md`](docs/run_log.md).
 
 ## Repository layout
 
@@ -29,11 +42,13 @@ _TBD: one-paragraph summary of results._
 README.md         overview, setup, one-command run, group card, AI usage statement
 pyproject.toml    project metadata and pinned dependencies (managed with uv)
 uv.lock           exact locked versions of every dependency
-configs/          one config file per experiment
+run_all.py        one command: trains every run, regenerates every figure and table
+configs/          one config file per experiment run
 src/              data.py, model.py, loss.py, train.py, eval.py
-experiments/      scripts for experiments A to F
-tests/            the three required tests
-results/          generated figures and tables (small files only)
+experiments/      common.py (run registry) + one script per experiment A-F + final_test.py
+tests/            the three required tests (+ data split and evaluation tests)
+results/          runs/ (per-run logs), figures/, tables/ (small files only)
+docs/             derivation.md, experiment_notes.md, run_log.md
 report/           report source and final PDF
 ```
 
@@ -53,11 +68,36 @@ not stored in the repository.
 
 ## One-command run
 
-_TBD_
+```bash
+uv run python run_all.py           # full reproduction: 14 training runs + every figure and table (~14 min on our GPU)
+uv run python run_all.py --quick   # same pipeline, 3 epochs on data subsets (~25 s on GPU, ~2 min on CPU)
+```
+
+`run_all.py` trains every run listed in `experiments/common.py` (one config
+per run in `configs/`), runs experiments A–F and the final test-set
+evaluation, and writes the run table. `--quick` writes to `results/quick/`
+(gitignored), so it never overwrites the full results. Other options:
+`--reuse-checkpoints` (skip training for runs whose checkpoint has the
+identical config), `--device cpu|cuda`, `--progress`. Each experiment also runs
+on its own, e.g. `uv run python -m experiments.exp_d_collapse`.
+
+| Run(s) | Config | What changes | Used by |
+|---|---|---|---|
+| `baseline` | `configs/baseline.json` | β = 1, d = 16, seed 1022 | A, B, C, D, E, F |
+| `baseline_seed1023` | `configs/expF_seed1023.json` | seed 1023 | F (and second seed of A, B, D, E) |
+| `expA_beta2`, `expA_beta8` | `configs/expA_beta{2,8}.json` | β = 2, 8 | A, D |
+| `expB_latent2` | `configs/expB_latent2.json` | d = 2 | B |
+| `expD_beta25`, `expD_beta50`, `expD_collapse` | `configs/expD_*.json` | β = 25, 50, 100 | D |
+| `expE_beta0` | `configs/expE_beta0.json` | β = 0 | E |
+| `*_seed1023` | same config, seed overridden | seed 1023 | second seed of every compared run |
+
+All runs use 30 epochs, Adam, lr 1e-3 and batch size 128 on the same
+55,000 / 5,000 split.
+
+Evaluate a single checkpoint (figures go to `results/eval/<run>/`):
 
 ```bash
-uv run python run_all.py           # full reproduction: every figure and table
-uv run python run_all.py --quick   # short version, finishes in under 10 minutes
+uv run python -m src.eval --checkpoint checkpoints/baseline.pt [--test]
 ```
 
 Train a single run (see `guidelines_to_run_and_test.md` for details):
@@ -95,12 +135,34 @@ guidelines.
 
 ## Expected outputs and timings
 
-_TBD: list of generated files in `results/` and the measured training time of
-every run on our hardware._
+`uv run python run_all.py` produces:
 
-| Run | Hardware | Training time |
-|---|---|---|
-| _TBD_ | | |
+| Path | Content |
+|---|---|
+| `results/runs/<run>/history.csv` | per epoch, train and val: loss, recon, KL, −ELBO, KL of every latent dim, seconds |
+| `results/runs/<run>/summary.json` | full config, device, library versions, training time, final metrics |
+| `results/figures/expA_*.png` | β sweep: reconstructions, prior samples, per-dim KL, training curves |
+| `results/figures/expB_*.png` | latent size: 2-D scatter (per class + overview), 2-D manifold, reconstructions, samples |
+| `results/figures/expC_*.png` | traversals (from z = 0 and from two images), interpolations |
+| `results/figures/expD_*.png` | per-dim KL normal vs collapsed, KL for all β, active dims vs β, KL over epochs, reconstructions |
+| `results/figures/expE_*.png` | β = 0: reconstructions, prior samples, codes vs prior histogram |
+| `results/figures/expF_*.png` | training curves and samples of both seeds |
+| `results/tables/*.md`, `*.csv` | `expA_beta_sweep`, `expB_latent_size`, `expC_traversed_dims`, `expC_traversal_effect`, `expD_collapse`, `expE_kl_off`, `expF_seeds`, `expF_seed_spread_all_runs`, `final_test_metrics`, `run_table` |
+| `results/run_all_log.json` | start/end timestamps, device, seconds per step |
+| `checkpoints/<run>.pt` | model weights (gitignored) |
+
+Measured timings (hardware: NVIDIA GeForce RTX 3060 12 GB, Intel Core
+i5-9500 6 cores, PyTorch 2.16.0 + CUDA 13.2):
+
+| What | Time |
+|---|---|
+| One full training run (30 epochs, 55,000 images) | 51–53 s (about 1.7 s per epoch) |
+| `run_all.py` (14 runs + experiments + test numbers) | 13 min 51 s |
+| `run_all.py --quick` on the GPU | 24 s |
+| `run_all.py --quick --device cpu` | 1 min 48 s |
+| Test suite (`unittest`, CPU) | about 8 s |
+
+Per-run training times are in `results/tables/run_table.md`.
 
 ## AI usage statement
 
@@ -110,3 +172,4 @@ every run on our hardware._
 | Claude Code (Claude Opus 5.5) | Repository scaffolding: Python/uv setup, dependency pinning, folder structure, `.gitignore`, README skeleton, contributing guide | `pyproject.toml`, `uv.lock`, `.gitignore`, `README.md`, `CONTRIBUTING.md` | _TBD_ |
 | Claude Code (Claude Opus 5.5) | Drafting the ELBO derivation (Phase 3): ELBO via Jensen and the KL-gap identity, Bernoulli reconstruction term, closed-form and per-dimension KL, reparameterisation, log-variance, reduction convention; key formulas checked numerically against `torch.distributions` and Monte Carlo | `docs/derivation.md` | _TBD_ |
 | Claude Code (Claude Opus 5.5) | Implementing Phases 4–8: data pipeline, convolutional VAE, loss, required tests, training loop with logging and `--quick` mode, baseline config, implementation map, run/test guide | `src/data.py`, `src/model.py`, `src/loss.py`, `src/train.py`, `tests/`, `configs/baseline.json`, `docs/derivation.md`, `guidelines_to_run_and_test.md` | _TBD_ |
+| Claude Code (Claude Opus 5.5) | Phases 9–11: running the remaining checks of the run/test guide; evaluation utilities (metrics, active units, importance-sampled log-likelihood, all figures, table writer); experiment configs; experiment scripts A–F and final test numbers; `run_all.py` with `--quick`; a β scan to choose the collapse β; interpreting the results | `src/eval.py`, `experiments/`, `run_all.py`, `configs/exp*.json`, `tests/test_eval.py`, `results/`, `docs/experiment_notes.md`, `docs/run_log.md`, `guidelines_to_run_and_test.md`, `README.md` | _TBD_ |
