@@ -265,9 +265,10 @@ Table `final_test_metrics.md` (10,000 test images, seed 1022 models):
 | β = 100 (collapsed) | 385.09 | 0.00 | 385.09 | 384.25 | 0.84 |
 | β = 0 | 211.82 | 284.93 | 496.76 | 490.58 | 6.18 |
 
-- Test and validation numbers agree within 1 nat for every model (for
-  example, baseline −ELBO 238.13 test vs 237.19 val), so nothing was
-  overfitted to the validation set.
+- Test and validation −ELBO agree within 1 nat for every model except
+  β = 0 (496.76 test vs 495.60 val, 1.16 nats); for example, baseline
+  −ELBO 238.13 test vs 237.19 val. Nothing was overfitted to the
+  validation set.
 - **Optional extension (importance sampling).** The K = 500 estimate
   log p(x) ≈ log (1/K) Σ p(x|z_k) p(z_k) / q(z_k|x) is always at least as
   tight as the ELBO. For β = 1 the ELBO is only 2.5 nats loose. For β = 8, 25
