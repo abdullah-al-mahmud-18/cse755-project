@@ -230,28 +230,30 @@ Interpretations of A–F with numbers: `docs/experiment_notes.md`.
 
 ## Phase 12: Report (Dec 22 – Jan 1) `[A8]` leads, `[ALL]` contribute
 
-- [ ] Download the **NeurIPS LaTeX template** (or use Overleaf) → `report/`
-- [ ] **1. Introduction** (~0.5 p): problem, dataset, what you built `[A8]`
-- [ ] **2. Derivation** (~1 p): from Phase 3, in your own words `[A1]`
-- [ ] **3. Implementation map** (~1 p): table of derivation step → file → line number `[A1]` + `[A4]`
-- [ ] **4. Experiments** (~3 p): A–F with all figures/tables `[A5]` + `[A6]`
-  - [ ] State epochs, lr, batch size for every run
-  - [ ] Every claim points to a number or figure
-  - [ ] Every figure caption says what the reader should **notice**
-- [ ] **5. Discussion & failures** (~1 p): what worked, what failed and why, why VAE samples look blurrier than GAN samples `[A8]`
-- [ ] **6. Ethics checklist** (~0.5 p): answer the 4 handbook questions (cite Gebru et al. "Datasheets for Datasets") `[A8]`
-- [ ] Justify the likelihood choice (BCE vs Gaussian) somewhere in Sections 3–4
-- [ ] State image size used (28×28 or 14×14)
-- [ ] **Appendix: Contribution statement**, one paragraph per member + GitHub username (each member writes their own) `[ALL]`
-- [ ] **Appendix: AI usage statement**, table with Tool / Purpose / Files affected / What was checked or changed (include use of AI for planning this todo list) `[ALL]`
-- [ ] **Appendix: Run table**, every run including failures
-- [ ] **Appendix: Timings**, hardware + training time per reported run
-- [ ] References: cite every paper, tutorial and code source consulted
-- [ ] Check page count: **6–8 pages** excluding references and appendices
-- [ ] Check every number in the report can be reproduced by running the code
+Report: `report/main.tex` → `report/main.pdf` (build commands in README "Report"; build files are deleted afterwards and gitignored).
+
+- [x] Download the **NeurIPS LaTeX template** (or use Overleaf) → `report/neurips_2025.sty` (official NeurIPS 2025 style, `preprint` option, footer replaced by the course name)
+- [x] **1. Introduction** (~0.5 p): problem, dataset, what you built `[A8]`
+- [x] **2. Derivation** (~1 p): from Phase 3, in your own words `[A1]` (condensed from `docs/derivation.md`; **both members should reword it in their own words**, the guidelines require it)
+- [x] **3. Implementation map** (~1 p): table of derivation step → file → line number `[A1]` + `[A4]` (Table 1; line numbers re-checked against the code)
+- [x] **4. Experiments** (~3 p): A–F with all figures/tables `[A5]` + `[A6]` (6 figures, 2 tables, figures read straight from `results/figures/`)
+  - [x] State epochs, lr, batch size for every run
+  - [x] Every claim points to a number or figure
+  - [x] Every figure caption says what the reader should **notice**
+- [x] **5. Discussion & failures** (~1 p): what worked, what failed and why, why VAE samples look blurrier than GAN samples `[A8]`
+- [ ] **6. Ethics checklist** (~0.5 p): answer the 4 handbook questions (cite Gebru et al. "Datasheets for Datasets") `[A8]`. **Drafted** with four questions chosen from the Datasheets framework (motivation & personal data, collection & licence, representativeness, misuse & cost); **replace the questions if the handbook's four differ** (still deferred, Phase 0)
+- [x] Justify the likelihood choice (BCE vs Gaussian) somewhere in Sections 3–4 → Section 3 "Likelihood choice"
+- [x] State image size used (28×28 or 14×14) → abstract, Sections 1 and 4
+- [ ] **Appendix: Contribution statement**, one paragraph per member + GitHub username (each member writes their own) `[ALL]`. Abdullah's paragraph drafted from the commit history; **Laila's is a red placeholder** in the PDF; each member should rewrite their own
+- [x] **Appendix: AI usage statement**, table with Tool / Purpose / Files affected / What was checked or changed (include use of AI for planning this todo list) `[ALL]` (members should confirm the "checked" column)
+- [x] **Appendix: Run table**, every run including failures (16 entries incl. checks, β scan, aborted run, smoke test + the 14 reported runs)
+- [x] **Appendix: Timings**, hardware + training time per reported run
+- [x] References: cite every paper, tutorial and code source consulted (17 entries in `report/references.bib`)
+- [x] Check page count: **6–8 pages** excluding references and appendices → body is exactly 8 pages (references p. 9, appendices pp. 10–12)
+- [x] Check every number in the report can be reproduced by running the code (all compared with `results/tables/`; this found a wrong "within 1 nat for every model" claim, fixed in the report and in `docs/experiment_notes.md`)
 - [ ] Proofread (one pass by a non-author member)
-- [ ] Commit source + final PDF to `report/`
-- [ ] Copy the AI usage statement into README too
+- [ ] Commit source + final PDF to `report/` → commands in `commits.md`
+- [x] Copy the AI usage statement into README too (contribution statement copied as well)
 
 ---
 

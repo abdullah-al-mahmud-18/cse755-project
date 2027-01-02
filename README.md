@@ -49,7 +49,7 @@ experiments/      common.py (run registry) + one script per experiment A-F + fin
 tests/            the three required tests (+ data split and evaluation tests)
 results/          runs/ (per-run logs), figures/, tables/ (small files only)
 docs/             derivation.md, experiment_notes.md, run_log.md
-report/           report source and final PDF
+report/           report source (main.tex, references.bib, NeurIPS 2025 style) and final PDF (main.pdf)
 ```
 
 ## Setup
@@ -113,6 +113,20 @@ Run the tests:
 uv run python -m unittest discover -s tests -v
 ```
 
+## Report
+
+The report is [`report/main.pdf`](report/main.pdf) (NeurIPS 2025 style, 8
+pages plus references and appendices). It reads every figure from
+`results/figures/` and every number from `results/tables/`, so it always
+matches the output of `run_all.py`. To rebuild it (needs a TeX Live
+installation with `pdflatex` and `bibtex`):
+
+```bash
+cd report
+pdflatex main && bibtex main && pdflatex main && pdflatex main
+rm -f main.aux main.bbl main.blg main.log main.out   # build files (also gitignored)
+```
+
 ## Group card
 
 | GitHub username | Real name | Student ID | Area owned |
@@ -164,12 +178,32 @@ i5-9500 6 cores, PyTorch 2.16.0 + CUDA 13.2):
 
 Per-run training times are in `results/tables/run_table.md`.
 
+## Contribution statement
+
+Each member writes their own paragraph (also in appendix A of the report).
+
+- **Abdullah Al Mahmud ([abdullah-al-mahmud-18](https://github.com/abdullah-al-mahmud-18)).**
+  Set up the repository (uv environment with pinned versions, folder
+  structure, `.gitignore`, README, contributing guide) and computed the
+  Appendix A settings. Wrote the ELBO derivation (`docs/derivation.md`), the
+  data pipeline (`src/data.py`), the convolutional VAE (`src/model.py`), the
+  loss (`src/loss.py`), the training loop (`src/train.py`) and the evaluation
+  tools (`src/eval.py`), together with the tests in `tests/`. Wrote the
+  experiment configs and scripts for Experiments A–F, the final test
+  evaluation and `run_all.py`, ran all experiments, kept the run log and wrote
+  the experiment notes and the report.
+- **Laila Sumiya Khan Nilo ([LailaSumiyaKhan](https://github.com/LailaSumiyaKhan)).**
+  _TBD: to be written by Laila in her own words._
+
 ## AI usage statement
+
+Same table as appendix B of the report.
 
 | Tool | Purpose | Files or sections affected | What the member checked or changed |
 |---|---|---|---|
-| Claude Code (Claude Opus 5.5) | Turning the project guidelines into a step-by-step todo list | `project_todo_list.md` | _TBD_ |
-| Claude Code (Claude Opus 5.5) | Repository scaffolding: Python/uv setup, dependency pinning, folder structure, `.gitignore`, README skeleton, contributing guide | `pyproject.toml`, `uv.lock`, `.gitignore`, `README.md`, `CONTRIBUTING.md` | _TBD_ |
-| Claude Code (Claude Opus 5.5) | Drafting the ELBO derivation (Phase 3): ELBO via Jensen and the KL-gap identity, Bernoulli reconstruction term, closed-form and per-dimension KL, reparameterisation, log-variance, reduction convention; key formulas checked numerically against `torch.distributions` and Monte Carlo | `docs/derivation.md` | _TBD_ |
-| Claude Code (Claude Opus 5.5) | Implementing Phases 4–8: data pipeline, convolutional VAE, loss, required tests, training loop with logging and `--quick` mode, baseline config, implementation map, run/test guide | `src/data.py`, `src/model.py`, `src/loss.py`, `src/train.py`, `tests/`, `configs/baseline.json`, `docs/derivation.md`, `guidelines_to_run_and_test.md` | _TBD_ |
-| Claude Code (Claude Opus 5.5) | Phases 9–11: running the remaining checks of the run/test guide; evaluation utilities (metrics, active units, importance-sampled log-likelihood, all figures, table writer); experiment configs; experiment scripts A–F and final test numbers; `run_all.py` with `--quick`; a β scan to choose the collapse β; interpreting the results | `src/eval.py`, `experiments/`, `run_all.py`, `configs/exp*.json`, `tests/test_eval.py`, `results/`, `docs/experiment_notes.md`, `docs/run_log.md`, `guidelines_to_run_and_test.md`, `README.md` | _TBD_ |
+| Claude Code with Claude Opus 5.5 | Turning the project guidelines into a step-by-step todo list | `project_todo_list.md` | Checked each item against the guidelines; recorded group decisions in it |
+| Claude Code with Claude Opus 5.5 | Repository scaffolding: uv setup, dependency pinning, folders, `.gitignore`, README skeleton, contributing guide | `pyproject.toml`, `uv.lock`, `.gitignore`, `README.md`, `CONTRIBUTING.md` | Ran `uv sync` on a fresh copy; checked the structure against the guidelines |
+| Claude Code with Claude Opus 5.5 | Drafting the ELBO derivation: ELBO via Jensen and the KL-gap identity, Bernoulli reconstruction term, closed-form and per-dimension KL, reparameterisation, log-variance, reduction convention | `docs/derivation.md`, report Section 2 | Key formulas checked numerically against `torch.distributions` and Monte Carlo estimates |
+| Claude Code with Claude Opus 5.5 | Implementing data pipeline, model, loss, tests, training loop with logging and `--quick` mode, baseline config, implementation map, run/test guide | `src/data.py`, `src/model.py`, `src/loss.py`, `src/train.py`, `tests/`, `configs/baseline.json`, `docs/derivation.md`, `guidelines_to_run_and_test.md` | All tests pass; same-seed runs reproduce; loss decreases; every implementation-map line checked against the code |
+| Claude Code with Claude Opus 5.5 | Evaluation utilities (metrics, active units, importance-sampled log-likelihood, figures, table writer), experiment configs and scripts A–F, `run_all.py` with `--quick`, β scan for the collapse run, interpretation of results | `src/eval.py`, `experiments/`, `configs/exp*.json`, `run_all.py`, `tests/test_eval.py`, `results/`, `docs/`, `README.md` | Every figure inspected by eye; every number in the notes compared with the generated tables; fresh-copy `--quick` run |
+| Claude Code with Claude Opus 5.5 | Drafting the report in LaTeX from the derivation, experiment notes and run log | `report/`, `README.md` | Every number checked against `results/tables/`; line numbers checked against the code |
