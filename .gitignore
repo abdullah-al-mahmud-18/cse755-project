@@ -28,6 +28,17 @@ results/quick/
 results/eval/
 results/runs/*_quick/
 
+# LaTeX build files (only report/main.tex, references.bib, neurips_2025.sty and main.pdf are committed)
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+
 # Tooling and OS noise
 .ipynb_checkpoints/
 .pytest_cache/
